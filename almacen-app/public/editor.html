@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor — Almacén</title>
+    <link rel="stylesheet" href="css/almacen.css">
+    <style>
+        #bloqueoPantalla {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.97);
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #bloqueoPantalla.oculto { display: none !important; }
+
+        #bloqueoPantalla .caja {
+            max-width: 400px;
+            width: 92%;
+            border: 1px solid #e8e8e8;
+            padding: 36px 32px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+        }
+        #bloqueoPantalla h2 {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-bottom: 8px;
+        }
+        #bloqueoPantalla p {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+        #bloqueoPantalla input[type="password"] {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #111;
+            font-size: 14px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+        #bloqueoPantalla .error {
+            color: #b91c1c;
+            font-size: 12px;
+            min-height: 18px;
+            margin-bottom: 10px;
+        }
+
+        #contenidoEditor.oculto { display: none !important; }
+
+        .badge-admin {
+            font-size: 11px;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: #166534;
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">Almacén</div>
+        <div class="links">
+            <a href="/inicio.html">Inventario</a>
+            <a href="/editor.html" class="activo">Editor</a>
+            <a href="/historial.html">Historial</a>
+        </div>
+        <div class="spacer"></div>
+        <span id="badgeAdmin" class="badge-admin" style="display:none; margin-right:12px;">Modo admin</span>
+        <button class="btn-nav" id="btnSalirAdmin" style="display:none;">Salir modo admin</button>
+    </nav>
+
+    <div id="bloqueoPantalla">
+        <div class="caja">
+            <h2>Área protegida</h2>
+            <p>Ingresa la contraseña de tu cuenta para editar la distribución del almacén.</p>
+            <input type="password" id="inputPassword" placeholder="Contraseña de la cuenta" autocomplete="current-password">
+            <div class="error" id="errorPassword"></div>
+            <button class="btn btn-primary" id="btnDesbloquear" style="width:100%;">Desbloquear</button>
+        </div>
+    </div>
+
+    <div class="container oculto" id="contenidoEditor">
+        <div class="page-header">
+            <h1>Editor de distribución</h1>
+            <p>Define la distribución física del almacén</p>
+        </div>
+
+        <div class="toolbar">
+            <div>
+                <label>Columnas</label>
+                <input type="number" id="columnas" value="15" min="5" max="40">
+            </div>
+            <div>
+                <label>Filas</label>
+                <input type="number" id="filas" value="10" min="5" max="30">
+            </div>
+
+            <div class="herramientas" id="herramientas"></div>
+
+            <button class="btn btn-primary" id="btnGuardar" style="margin-left:auto;">
+                Guardar
+            </button>
+
+            <button class="btn btn-ghost" type="button" id="btnReiniciar">Reiniciar plano</button>
+        </div>
+
+        <div id="gridEditor"></div>
+        <p class="tip">Selecciona una herramienta y arrastra para dibujar la distribución.</p>
+    </div>
+
+    <script src="js/editor.js"></script>
+</body>
+</html>
