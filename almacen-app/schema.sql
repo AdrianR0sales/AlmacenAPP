@@ -1,4 +1,3 @@
--- Ejecutar en el SQL Editor de Neon (una sola vez)
 
 CREATE TABLE IF NOT EXISTS "Usuarios" (
   "IdUsuario" SERIAL PRIMARY KEY,
@@ -48,9 +47,7 @@ CREATE TABLE IF NOT EXISTS "Partes" (
   "Descripcion" TEXT
 );
 
--- Índices útiles
 CREATE INDEX IF NOT EXISTS idx_inventario_usuario ON "Inventario"("IdUsuario");
 CREATE INDEX IF NOT EXISTS idx_movimientos_usuario ON "Movimientos"("IdUsuario");
 CREATE INDEX IF NOT EXISTS idx_celdas_usuario ON "Celdas"("IdUsuario");
 
--- La tabla "session" la crea automáticamente connect-pg-simple al arrancar
