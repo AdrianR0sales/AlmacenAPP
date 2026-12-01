@@ -1,0 +1,396 @@
+/* ==========================================
+   RESET Y BASE (ESTILO ALMACÉN)
+========================================== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg-pagina: #ffffff;
+    --bg-barra: #fafafa;
+    --borde-suave: #e5e7eb;
+    --borde-input: #d1d5db;
+    --texto-principal: #111827;
+    --texto-secundario: #6b7280;
+    --texto-label: #4b5563;
+    --negro-btn: #141414;
+    --negro-btn-hover: #2b2b2b;
+    --error-color: #dc2626;
+    --error-bg: #fef2f2;
+    --error-borde: #fecaca;
+    --exito-color: #15803d;
+    --exito-bg: #f0fdf4;
+    --exito-borde: #bbf7d0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-pagina);
+    color: var(--texto-principal);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================
+   BARRA SUPERIOR (NAVBAR)
+========================================== */
+.topbar {
+    width: 100%;
+    background-color: var(--bg-barra);
+    border-bottom: 1px solid var(--borde-suave);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+}
+
+.topbar__inner {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+.brand {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--texto-principal);
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.nav-tab {
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--texto-secundario);
+    cursor: pointer;
+    padding: 6px 0;
+    transition: color 0.15s ease;
+}
+
+.nav-tab:hover,
+.nav-tab--activa {
+    color: var(--texto-principal);
+    font-weight: 600;
+}
+
+/* ==========================================
+   CONTENEDOR PRINCIPAL Y TARJETA
+========================================== */
+.main-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 48px 20px 64px;
+}
+
+.tarjeta-auth {
+    width: 100%;
+    max-width: 460px;
+    background-color: var(--bg-pagina);
+    border: 1px solid var(--borde-suave);
+    border-radius: 2px;
+    padding: 36px 32px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.tarjeta-auth__header {
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--borde-suave);
+}
+
+.subtitulo-seccion {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--texto-secundario);
+    margin-bottom: 6px;
+}
+
+.titulo-form {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--texto-principal);
+    letter-spacing: -0.01em;
+}
+
+/* ==========================================
+   FORMULARIO, LABELS E INPUTS
+========================================== */
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.formulario__label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--texto-label);
+    margin-bottom: 7px;
+    cursor: pointer;
+}
+
+.formulario__grupo-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.formulario__input {
+    width: 100%;
+    height: 48px;
+    background-color: var(--bg-pagina);
+    border: none;
+    border-bottom: 1px solid var(--borde-input);
+    border-radius: 0;
+    padding: 0 36px 0 2px;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--texto-principal);
+    transition: border-color 0.2s ease;
+}
+
+.formulario__input::placeholder {
+    color: #9ca3af;
+}
+
+.formulario__input:focus {
+    outline: none;
+    border-bottom: 1.5px solid var(--texto-principal);
+}
+
+.formulario__validacion-estado {
+    position: absolute;
+    right: 6px;
+    font-size: 15px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+}
+
+/* Checkbox */
+.formulario__checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--texto-label);
+    cursor: pointer;
+}
+
+.formulario__checkbox {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--negro-btn);
+    cursor: pointer;
+}
+
+/* ==========================================
+   ESTADOS DE VALIDACIÓN Y MENSAJES
+========================================== */
+.formulario__input-error {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--error-color);
+    margin-top: 6px;
+    display: none;
+}
+
+.formulario__input-error-activo {
+    display: block;
+}
+
+.formulario__grupo-incorrecto .formulario__label {
+    color: var(--error-color);
+}
+
+.formulario__grupo-incorrecto .formulario__validacion-estado {
+    color: var(--error-color);
+    opacity: 1;
+}
+
+.formulario__grupo-incorrecto .formulario__input {
+    border-bottom: 1.5px solid var(--error-color);
+}
+
+.formulario__grupo-correcto .formulario__validacion-estado {
+    color: var(--exito-color);
+    opacity: 1;
+}
+
+.formulario__grupo-correcto .formulario__input {
+    border-bottom: 1.5px solid var(--exito-color);
+}
+
+.formulario__mensaje {
+    background-color: var(--error-bg);
+    border: 1px solid var(--error-borde);
+    color: var(--error-color);
+    padding: 12px 14px;
+    border-radius: 2px;
+    font-size: 13px;
+    display: none;
+}
+
+.formulario__mensaje p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.formulario__mensaje-activo {
+    display: block;
+}
+
+/* ==========================================
+   BOTÓN PRINCIPAL Y ENLACES
+========================================== */
+.formulario__grupo-btn-enviar {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.formulario__btn {
+    width: 100%;
+    height: 52px;
+    background-color: var(--negro-btn);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--negro-btn);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.formulario__btn:hover {
+    background-color: var(--negro-btn-hover);
+}
+
+.formulario__btn:active {
+    transform: translateY(1px);
+}
+
+.formulario__mensaje-exito {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background-color: var(--exito-bg);
+    border: 1px solid var(--exito-borde);
+    color: var(--exito-color);
+    border-radius: 2px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    display: none;
+}
+
+.formulario__mensaje-exito-activo {
+    display: block;
+}
+
+.toggle-text {
+    text-align: center;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--borde-suave);
+    font-size: 13px;
+    color: var(--texto-secundario);
+}
+
+.toggle-link {
+    color: var(--texto-principal);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.toggle-link:hover {
+    color: #374151;
+}
+
+/* ==========================================
+   CLASES AUXILIARES DE ESTADO (INVENTARIO)
+========================================== */
+.badge-bajo  { color: #b45309; }
+.badge-medio { color: #1d4ed8; }
+.badge-ok    { color: #15803d; }
+
+.leyenda-racks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 8px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #555;
+}
+
+.leyenda-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bolita {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.bolita.verde   { background-color: #169c33; }
+.bolita.azul    { background-color: #2563eb; }
+.bolita.naranja { background-color: #f97316; }
+.bolita.gris    { background-color: #cbd5e1; border: 1px solid #94a3b8; }
+
+@media (max-width: 600px) {
+    .topbar {
+        padding: 0 16px;
+    }
+
+    .topbar__inner {
+        gap: 16px;
+        justify-content: space-between;
+    }
+
+    .tarjeta-auth {
+        padding: 28px 20px;
+    }
+}
