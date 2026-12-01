@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
+  <g fill="none" stroke="#1f2937" stroke-width="2" opacity="0.6">
+    <!-- marco -->
+    <path d="M10 36 V6 H30 V36" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- hoja de la puerta entreabierta -->
+    <path d="M10 36 L26 32 V8 L10 6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- manija -->
+    <circle cx="21" cy="21" r="1.6" fill="#1f2937" stroke="none"/>
+  </g>
+</svg>
