@@ -3,6 +3,7 @@ let celdas = [];
 let celdaResaltada = null;
 let itemRetiro = null;
 let mostrarAlta = false;
+let filtroCelda = null; // código de rack seleccionado para filtrar existencias
 
 // Preferencia de tickets (localStorage) — por defecto activados
 const TICKET_KEY = 'almacen_tickets_activos';
@@ -249,7 +250,7 @@ document.getElementById('btnToggleTicket')?.addEventListener('click', () => {
 
 // ---------- Cargar datos ----------
 async function cargarDatos() {
-    const busqueda = document.getElementById('busqueda').value;
+    const busqueda = document.getElementById('busqueda')?.value || '';
     try {
         const [resInv, resCeldas] = await Promise.all([
             fetch(`/api/inventario?q=${encodeURIComponent(busqueda)}`),
@@ -257,8 +258,9 @@ async function cargarDatos() {
         ]);
         inventario = await resInv.json();
         celdas = await resCeldas.json();
+        // Si el rack filtrado ya no tiene sentido (búsqueda vacía de todo), mantener filtro
         renderizarCroquis();
-        renderizarTabla();
+        renderizarLista();
     } catch (err) {
         console.error(err);
     }
@@ -266,18 +268,85 @@ async function cargarDatos() {
 
 // Búsqueda con debounce
 let timeoutBusqueda;
-document.getElementById('busqueda').addEventListener('input', () => {
+document.getElementById('busqueda')?.addEventListener('input', () => {
     clearTimeout(timeoutBusqueda);
     timeoutBusqueda = setTimeout(cargarDatos, 300);
 });
 
+document.getElementById('btnLimpiarFiltroRack')?.addEventListener('click', limpiarFiltroRack);
+
 // ---------- Croquis ----------
+function inventarioVisible() {
+    if (!filtroCelda) return inventario;
+    return inventario.filter(i => i.Celda === filtroCelda);
+}
+
+function actualizarBarraFiltroRack() {
+    const bar = document.getElementById('filtroRackBar');
+    const codigoEl = document.getElementById('filtroRackCodigo');
+    const countEl = document.getElementById('filtroRackCount');
+    const titulo = document.getElementById('tituloExistencias');
+    if (!bar) return;
+
+    if (filtroCelda) {
+        const items = inventarioVisible();
+        const piezas = items.reduce((a, i) => a + (Number(i.Cantidad) || 0), 0);
+        bar.hidden = false;
+        if (codigoEl) codigoEl.textContent = filtroCelda;
+        if (countEl) {
+            countEl.textContent = items.length
+                ? `· ${items.length} material${items.length === 1 ? '' : 'es'} · ${piezas} pza`
+                : '· vacío';
+        }
+        if (titulo) titulo.textContent = `Existencias · Rack ${filtroCelda}`;
+    } else {
+        bar.hidden = true;
+        if (titulo) titulo.textContent = 'Existencias';
+    }
+}
+
+function seleccionarRack(codigo) {
+    if (mostrarAlta) {
+        document.getElementById('altaCelda').value = codigo;
+        celdaResaltada = codigo;
+        renderizarCroquis();
+        return;
+    }
+    // Toggle: mismo rack otra vez = quitar filtro
+    if (filtroCelda === codigo) {
+        limpiarFiltroRack();
+        return;
+    }
+    filtroCelda = codigo;
+    celdaResaltada = codigo;
+    actualizarBarraFiltroRack();
+    renderizarCroquis();
+    renderizarLista();
+    // Llevar la vista a la lista en móvil
+    const panel = document.querySelector('.panel-lista');
+    if (panel && window.matchMedia('(max-width: 767px)').matches) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function limpiarFiltroRack() {
+    filtroCelda = null;
+    if (!mostrarAlta) celdaResaltada = null;
+    actualizarBarraFiltroRack();
+    renderizarCroquis();
+    renderizarLista();
+}
+
 function renderizarCroquis() {
     const maxX = celdas.length ? Math.max(...celdas.map(c => c.PosX)) : 10;
     const maxY = celdas.length ? Math.max(...celdas.map(c => c.PosY)) : 10;
     const grid = document.getElementById('gridCroquis');
-    grid.style.gridTemplateColumns = `repeat(${maxX}, 40px)`;
-    grid.style.gridTemplateRows = `repeat(${maxY}, 40px)`;
+    if (!grid) return;
+
+    // Tamaño de celda según viewport
+    const cellSize = window.innerWidth < 480 ? 38 : (window.innerWidth < 768 ? 42 : 44);
+    grid.style.gridTemplateColumns = `repeat(${maxX}, ${cellSize}px)`;
+    grid.style.gridTemplateRows = `repeat(${maxY}, ${cellSize}px)`;
     grid.innerHTML = '';
 
     celdas.forEach(celda => {
@@ -290,62 +359,71 @@ function renderizarCroquis() {
             const items = inventario.filter(i => i.Celda === celda.CodigoCelda);
             const total = items.reduce((a, i) => a + i.Cantidad, 0);
             const colorStock = colorPorStock(total, items.length > 0);
-            // Ícono de estantería por encima del color según nivel de stock
+            div.classList.add('es-estante');
             div.style.background = `url('/images/estante.svg') center/94% no-repeat, ${colorStock}`;
             div.textContent = celda.CodigoCelda;
-            div.title = `Celda: ${celda.CodigoCelda} · Stock: ${total}`;
-            div.style.cursor = mostrarAlta ? 'crosshair' : 'default';
+            div.title = mostrarAlta
+                ? `Seleccionar ${celda.CodigoCelda}`
+                : `Ver contenido de ${celda.CodigoCelda} · Stock: ${total}`;
+            div.style.cursor = 'pointer';
 
-            if (celdaResaltada === celda.CodigoCelda) {
+            if (celdaResaltada === celda.CodigoCelda || filtroCelda === celda.CodigoCelda) {
                 div.classList.add('resaltada');
                 if (mostrarAlta) div.classList.add('seleccionada');
             }
 
-            div.addEventListener('click', () => {
-                if (mostrarAlta) {
-                    document.getElementById('altaCelda').value = celda.CodigoCelda;
-                    celdaResaltada = celda.CodigoCelda;
-                    renderizarCroquis();
-                }
-            });
+            div.addEventListener('click', () => seleccionarRack(celda.CodigoCelda));
         } else if (celda.Tipo === 'Pasillo') {
             div.style.background = "url('/images/pasillo.svg') center/cover";
             div.textContent = '';
             div.title = 'Pasillo';
+            div.style.cursor = 'default';
         } else if (celda.Tipo === 'Pared') {
             div.style.background = "url('/images/pared.svg') center/cover";
             div.textContent = '';
             div.title = 'Pared';
+            div.style.cursor = 'default';
         } else if (celda.Tipo === 'Puerta') {
             div.style.background = "url('/images/puerta.svg') center/65% no-repeat, #c4a574";
             div.textContent = '';
             div.title = 'Puerta';
+            div.style.cursor = 'default';
         } else if (celda.Tipo === 'Zona') {
             div.style.background = "url('/images/zona.svg') center/60% no-repeat, #f0e6d2";
             div.textContent = '';
             div.title = 'Zona de trabajo';
+            div.style.cursor = 'default';
         } else {
             div.style.background = '#d1d5db';
             div.textContent = celda.Tipo ? celda.Tipo.charAt(0) : '';
+            div.style.cursor = 'default';
         }
 
         grid.appendChild(div);
     });
 }
 
-// ---------- Tabla ----------
+// ---------- Lista (tabla + tarjetas) ----------
+function renderizarLista() {
+    renderizarTabla();
+    renderizarCards();
+    actualizarBarraFiltroRack();
+}
+
 function renderizarTabla() {
     const tbody = document.getElementById('tablaInventario');
+    if (!tbody) return;
+    const lista = inventarioVisible();
 
-    if (inventario.length === 0) {
+    if (lista.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="7" class="vacio">No se encontraron materiales</td>
+                <td colspan="7" class="vacio">${filtroCelda ? `No hay material en el rack ${filtroCelda}` : 'No se encontraron materiales'}</td>
             </tr>`;
         return;
     }
 
-    tbody.innerHTML = inventario.map(item => `
+    tbody.innerHTML = lista.map(item => `
         <tr>
             <td>${item.NumeroParte}</td>
             <td>${item.Descripcion}</td>
@@ -354,11 +432,40 @@ function renderizarTabla() {
             <td>${item.Lote || '—'}</td>
             <td><strong>${item.Celda}</strong></td>
             <td>
-                <button class="btn btn-ghost" onclick="abrirRetiro(${item.IdInventario})">
+                <button class="btn btn-ghost" type="button" onclick="abrirRetiro(${item.IdInventario})">
                     Retirar
                 </button>
             </td>
         </tr>
+    `).join('');
+}
+
+function renderizarCards() {
+    const cont = document.getElementById('listaInventarioCards');
+    if (!cont) return;
+    const lista = inventarioVisible();
+
+    if (lista.length === 0) {
+        cont.innerHTML = `<div class="cards-vacio">${filtroCelda ? `No hay material en el rack <strong>${filtroCelda}</strong>` : 'No se encontraron materiales'}</div>`;
+        return;
+    }
+
+    cont.innerHTML = lista.map(item => `
+        <article class="inv-card">
+            <div class="inv-card__top">
+                <div class="inv-card__parte">${item.NumeroParte || '—'}</div>
+                <div class="inv-card__cant ${claseBadge(item.Cantidad)}">${item.Cantidad} pza</div>
+            </div>
+            <div class="inv-card__desc">${item.Descripcion || ''}</div>
+            <div class="inv-card__meta">
+                <span>Celda <strong>${item.Celda || '—'}</strong></span>
+                <span>Lote <strong>${item.Lote || '—'}</strong></span>
+                <span>Serial <strong>${item.Serial || '—'}</strong></span>
+            </div>
+            <div class="inv-card__actions">
+                <button class="btn btn-ghost" type="button" onclick="abrirRetiro(${item.IdInventario})">Retirar</button>
+            </div>
+        </article>
     `).join('');
 }
 
@@ -370,24 +477,31 @@ function resaltar(codigo) {
 }
 
 // ---------- Modal Alta ----------
-document.getElementById('btnAgregar').addEventListener('click', () => {
+function abrirModalAlta() {
     mostrarAlta = true;
-    document.getElementById('hintAlta').style.display = 'inline';
+    const hint = document.getElementById('hintAlta');
+    if (hint) hint.hidden = false;
     document.getElementById('modalAlta').classList.add('activo');
     document.getElementById('altaFecha').value = new Date().toISOString().split('T')[0];
     document.getElementById('altaCelda').value = '';
+    // Al agregar, no usamos el filtro de rack como selección
     celdaResaltada = null;
     renderizarCroquis();
-});
+}
 
-document.getElementById('cancelarAlta').addEventListener('click', () => {
+function cerrarModalAlta() {
     mostrarAlta = false;
-    document.getElementById('hintAlta').style.display = 'none';
+    const hint = document.getElementById('hintAlta');
+    if (hint) hint.hidden = true;
     document.getElementById('modalAlta').classList.remove('activo');
     document.getElementById('formAlta').reset();
-    celdaResaltada = null;
+    celdaResaltada = filtroCelda;
     renderizarCroquis();
-});
+}
+
+document.getElementById('btnAgregar')?.addEventListener('click', abrirModalAlta);
+document.getElementById('cancelarAlta')?.addEventListener('click', cerrarModalAlta);
+document.getElementById('cancelarAltaX')?.addEventListener('click', cerrarModalAlta);
 
 document.getElementById('altaNumeroParte').addEventListener('blur', async (e) => {
     const numero = e.target.value;
@@ -462,10 +576,12 @@ window.abrirRetiro = function (id) {
     document.getElementById('modalRetiro').classList.add('activo');
 };
 
-document.getElementById('cancelarRetiro').addEventListener('click', () => {
+function cerrarModalRetiro() {
     document.getElementById('modalRetiro').classList.remove('activo');
     itemRetiro = null;
-});
+}
+document.getElementById('cancelarRetiro')?.addEventListener('click', cerrarModalRetiro);
+document.getElementById('cancelarRetiroX')?.addEventListener('click', cerrarModalRetiro);
 
 document.getElementById('formRetiro').addEventListener('submit', async (e) => {
     e.preventDefault();

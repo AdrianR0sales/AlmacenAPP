@@ -1,10 +1,10 @@
 /* =========================================
-   ALMACÉN — UI para operadores de entrada
-   Grandes, claros, táctiles, responsivos
+   ALMACÉN — UI operadores + móvil tipo app
    ========================================= */
 
 :root {
     --bg: #ffffff;
+    --bg-soft: #fafafa;
     --text: #111111;
     --text-secondary: #444444;
     --text-muted: #777777;
@@ -12,8 +12,11 @@
     --border-strong: #111111;
     --primary: #111111;
     --touch-min: 48px;
-    --radius: 6px;
+    --radius: 10px;
     --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    --header-h: 56px;
+    --bottom-nav-h: 64px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 *,
@@ -38,110 +41,218 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- NAV ---------- */
-nav {
+/* ---------- HEADER APP ---------- */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 110;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+}
+
+.app-header__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.app-header .logo {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.app-header .empresa {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+}
+
+.app-header .btn-nav,
+.btn-nav {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1.5px solid var(--border-strong);
+    color: var(--text);
+    padding: 8px 14px;
+    min-height: 40px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.15s;
+}
+
+.app-header .btn-nav:hover,
+.btn-nav:hover {
+    background: var(--text);
+    color: #fff;
+}
+
+/* Nav desktop (debajo del header en pantallas grandes) */
+.nav-desktop {
+    display: none;
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    background: #fff;
+}
+
+.nav-desktop .links {
+    display: flex;
+    gap: 8px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.nav-desktop a {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 14px 18px;
+    border-radius: 8px 8px 0 0;
+    transition: color 0.15s, background 0.15s;
+}
+
+.nav-desktop a:hover {
+    color: var(--text);
+    background: #f5f5f5;
+}
+
+.nav-desktop a.activo {
+    color: #fff;
+    background: var(--text);
+}
+
+/* Compatibilidad con <nav> antiguo (editor / historial) */
+nav:not(.nav-desktop):not(.nav-bottom) {
     position: sticky;
     top: 0;
     z-index: 100;
     background: #ffffff;
     border-bottom: 1px solid var(--border);
-    min-height: 64px;
+    min-height: 56px;
     display: flex;
     align-items: center;
-    padding: 10px 20px;
-    gap: 16px;
+    padding: 10px 16px;
+    gap: 12px;
     flex-wrap: wrap;
 }
 
-nav .logo {
+nav:not(.nav-desktop):not(.nav-bottom) .logo {
     font-size: 15px;
     font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
-    flex-shrink: 0;
 }
 
-nav .links {
+nav:not(.nav-desktop):not(.nav-bottom) .links {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
 }
 
-nav a {
-    font-size: 14px;
+nav:not(.nav-desktop):not(.nav-bottom) a {
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-secondary);
     text-decoration: none;
-    letter-spacing: 0.3px;
-    padding: 12px 16px;
-    min-height: var(--touch-min);
+    padding: 10px 14px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
-    border-radius: var(--radius);
-    transition: background 0.15s, color 0.15s;
+    border-radius: 8px;
 }
 
-nav a:hover {
-    color: var(--text);
-    background: #f5f5f5;
-}
-
-nav a.activo {
+nav:not(.nav-desktop):not(.nav-bottom) a.activo {
     color: #fff;
     background: var(--text);
 }
 
-nav .spacer {
+nav:not(.nav-desktop):not(.nav-bottom) .spacer {
     flex: 1;
-    min-width: 8px;
 }
 
-nav .empresa {
-    font-size: 14px;
-    color: var(--text-muted);
-    margin-right: 8px;
-}
-
-nav .btn-nav {
+nav:not(.nav-desktop):not(.nav-bottom) .empresa {
     font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    background: transparent;
-    border: 2px solid var(--border-strong);
-    color: var(--text);
-    padding: 12px 18px;
-    min-height: var(--touch-min);
-    cursor: pointer;
-    border-radius: var(--radius);
-    transition: all 0.15s;
+    color: var(--text-muted);
 }
 
-nav .btn-nav:hover {
-    background: var(--text);
-    color: #fff;
+/* ---------- BOTTOM NAV (móvil, estilo Instagram) ---------- */
+.nav-bottom {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 120;
+    height: calc(var(--bottom-nav-h) + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    background: #fff;
+    border-top: 1px solid var(--border);
+    justify-content: space-around;
+    align-items: stretch;
+}
+
+.nav-bottom__item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    min-height: var(--bottom-nav-h);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.nav-bottom__icon {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.nav-bottom__item.activo {
+    color: var(--text);
+}
+
+body {
+    padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 8px);
 }
 
 /* ---------- CONTENEDOR ---------- */
 .container {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 28px 20px 48px;
+    padding: 16px 14px 24px;
 }
 
 .page-header {
-    margin-bottom: 28px;
+    margin-bottom: 20px;
 }
 
 .page-header h1 {
-    font-size: clamp(24px, 4vw, 32px);
+    font-size: clamp(22px, 4vw, 32px);
     font-weight: 600;
     letter-spacing: -0.4px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
 }
 
 .page-header p {
-    font-size: 15px;
+    font-size: 14px;
     color: var(--text-muted);
 }
 
@@ -151,17 +262,17 @@ nav .btn-nav:hover {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 14px 22px;
+    padding: 12px 18px;
     min-height: var(--touch-min);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
     border: 2px solid var(--border-strong);
     background: transparent;
     color: var(--text);
     cursor: pointer;
-    border-radius: var(--radius);
+    border-radius: 8px;
     transition: all 0.15s;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -196,11 +307,17 @@ nav .btn-nav:hover {
     background: transparent;
 }
 
+.btn-sm {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 12px;
+}
+
 .btn-toggle {
     border-color: var(--border);
     background: #f8f8f8;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .btn-toggle.activo {
@@ -212,24 +329,25 @@ nav .btn-nav:hover {
 /* ---------- SEARCH ---------- */
 .search-bar {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     align-items: stretch;
-    margin-bottom: 28px;
+    margin-bottom: 14px;
     flex-wrap: wrap;
 }
 
 .search-bar input {
     flex: 1;
-    min-width: 200px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-    font-size: 16px; /* evita zoom en iOS */
-    background: #fff;
+    min-width: 0;
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 16px;
+    background: var(--bg-soft);
     color: var(--text);
     outline: none;
     min-height: var(--touch-min);
-    transition: border-color 0.15s;
+    transition: border-color 0.15s, background 0.15s;
 }
 
 .search-bar input::placeholder {
@@ -238,69 +356,136 @@ nav .btn-nav:hover {
 
 .search-bar input:focus {
     border-color: var(--text);
+    background: #fff;
 }
 
 .search-actions {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
     align-items: center;
+    width: 100%;
+}
+
+.search-actions .btn {
+    flex: 1;
+}
+
+/* ---------- FILTRO RACK ---------- */
+.filtro-rack {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    background: #111;
+    color: #fff;
+    border-radius: 12px;
+    flex-wrap: wrap;
+}
+
+.filtro-rack[hidden] {
+    display: none !important;
+}
+
+.filtro-rack__info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filtro-rack__label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.filtro-rack strong {
+    font-size: 18px;
+    letter-spacing: 0.5px;
+}
+
+.filtro-rack__count {
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.filtro-rack .btn-ghost {
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #fff;
+    background: transparent;
+}
+
+.filtro-rack .btn-ghost:hover {
+    background: #fff;
+    color: #111;
+    border-color: #fff;
 }
 
 /* ---------- LAYOUT ---------- */
 .layout {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 36px;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
 }
 
-@media (max-width: 1000px) {
-    .layout {
-        grid-template-columns: 1fr;
-        gap: 28px;
-    }
+.panel-plano,
+.panel-lista {
+    min-width: 0;
 }
 
-/* ---------- SECCIONES ---------- */
 .section-title {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.4px;
     text-transform: uppercase;
     color: var(--text-muted);
-    margin-bottom: 14px;
+    margin-bottom: 10px;
+}
+
+.tip {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.tip-rack {
+    margin: -4px 0 12px;
+}
+
+.tip-alta {
+    margin-bottom: 12px;
+    color: #b45309;
+    font-weight: 600;
 }
 
 /* ---------- LEYENDA ---------- */
 .leyenda-racks {
     display: flex;
-    flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
-    margin-top: 4px;
-    margin-bottom: 14px;
-    font-size: 14px;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
     color: #444;
 }
 
 .leyenda-item {
     display: inline-flex;
-    flex-direction: row;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     white-space: nowrap;
 }
 
 .bolita {
-    width: 14px;
-    height: 14px;
-    min-width: 14px;
-    min-height: 14px;
+    width: 12px;
+    height: 12px;
+    min-width: 12px;
     border-radius: 50%;
     display: inline-block;
-    flex-shrink: 0;
 }
 
 .bolita.verde   { background-color: #169c33; }
@@ -309,43 +494,55 @@ nav .btn-nav:hover {
 .bolita.gris    { background-color: #cbd5e1; border: 1px solid #94a3b8; }
 
 /* ---------- CROQUIS ---------- */
+.grid-scroll {
+    width: 100%;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+    margin: 0 -4px;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
 .grid {
     display: grid;
     gap: 4px;
     width: max-content;
-    max-width: 100%;
-    overflow: auto;
-    padding-bottom: 8px;
-    -webkit-overflow-scrolling: touch;
 }
 
 .celda {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     border: 1px solid var(--border);
     background: #fff;
     color: var(--text);
     user-select: none;
-    transition: all 0.12s;
-    border-radius: 3px;
+    transition: transform 0.12s, box-shadow 0.12s;
+    border-radius: 4px;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.celda:hover {
-    border-color: var(--text);
-    transform: scale(1.04);
+.celda:active {
+    transform: scale(0.94);
 }
 
 .celda.resaltada,
 .celda.seleccionada {
-    background: var(--text);
+    background: var(--text) !important;
     color: #fff;
     border-color: var(--text);
+    box-shadow: 0 0 0 2px #111, 0 0 0 4px rgba(17, 17, 17, 0.2);
+    z-index: 1;
+}
+
+.celda.es-estante {
+    cursor: pointer;
 }
 
 /* ---------- TABLA ---------- */
@@ -365,8 +562,8 @@ table {
 
 th {
     text-align: left;
-    padding: 14px 12px;
-    font-size: 12px;
+    padding: 12px 12px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.8px;
     text-transform: uppercase;
@@ -377,8 +574,8 @@ th {
 }
 
 td {
-    padding: 16px 12px;
-    font-size: 15px;
+    padding: 14px 12px;
+    font-size: 14px;
     border-bottom: 1px solid var(--border);
     color: var(--text);
     vertical-align: middle;
@@ -388,12 +585,8 @@ tr:last-child td {
     border-bottom: none;
 }
 
-tr:hover td {
-    background: #fafafa;
-}
-
 td .btn {
-    padding: 10px 14px;
+    padding: 8px 12px;
     font-size: 12px;
     min-height: 40px;
 }
@@ -403,27 +596,104 @@ td .btn {
     font-weight: 700;
 }
 
-.badge-entrada {
-    color: #15803d;
+.badge-entrada { color: #15803d; }
+.badge-salida  { color: #b91c1c; }
+.badge-bajo    { color: #b45309; }
+.badge-medio   { color: #1d4ed8; }
+.badge-ok      { color: #15803d; }
+
+/* ---------- CARDS MÓVIL ---------- */
+.cards-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.badge-salida {
-    color: #b91c1c;
+.inv-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 14px 12px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
-/* ---------- MODAL (panel derecho) ---------- */
+.inv-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.inv-card__parte {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+.inv-card__cant {
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.inv-card__desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.inv-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.inv-card__meta strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.inv-card__actions {
+    display: flex;
+    gap: 8px;
+}
+
+.inv-card__actions .btn {
+    flex: 1;
+    min-height: 44px;
+}
+
+.cards-vacio {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--text-muted);
+    font-size: 15px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+}
+
+/* Visibilidad responsive */
+.solo-movil { display: block; }
+.solo-desktop { display: none; }
+
+/* ---------- MODAL ---------- */
 .modal {
     position: fixed;
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(440px, 100%);
+    width: 100%;
+    max-width: 100%;
     background: #ffffff;
-    border-left: 1px solid var(--border);
     display: none;
     z-index: 200;
     overflow-y: auto;
-    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.08);
+    -webkit-overflow-scrolling: touch;
 }
 
 .modal.activo {
@@ -431,42 +701,65 @@ td .btn {
 }
 
 .modal-content {
-    padding: 28px 24px 40px;
+    padding: 16px 16px 32px;
     width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding-bottom: calc(32px + var(--bottom-nav-h) + var(--safe-bottom));
 }
 
-.modal-content h3 {
-    font-size: 22px;
-    font-weight: 600;
+.modal-header-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: 8px;
+    gap: 12px;
+}
+
+.modal-header-mobile h3 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.btn-cerrar-modal {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: #f0f0f0;
+    border-radius: 50%;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    color: #333;
+    flex-shrink: 0;
 }
 
 .modal-content .instruccion {
-    font-size: 15px;
+    font-size: 14px;
     color: var(--text-muted);
-    margin-bottom: 24px;
+    margin-bottom: 20px;
     line-height: 1.5;
 }
 
 .form-group {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .form-group label {
     display: block;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.8px;
     text-transform: uppercase;
     color: var(--text-muted);
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .form-group input {
     width: 100%;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 12px;
     font-size: 16px;
     background: #fff;
     color: var(--text);
@@ -486,53 +779,51 @@ td .btn {
 .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
-}
-
-@media (max-width: 480px) {
-    .form-row {
-        grid-template-columns: 1fr;
-    }
+    gap: 12px;
 }
 
 .modal-actions {
     display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 28px;
+    justify-content: stretch;
+    gap: 10px;
+    margin-top: 24px;
     flex-wrap: wrap;
+}
+
+.modal-actions .btn {
+    flex: 1;
 }
 
 /* ---------- EDITOR ---------- */
 .toolbar {
     display: flex;
-    gap: 16px;
+    gap: 12px;
     align-items: center;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
     flex-wrap: wrap;
-    padding-bottom: 20px;
+    padding-bottom: 16px;
     border-bottom: 1px solid var(--border);
 }
 
 .toolbar label {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.8px;
     text-transform: uppercase;
     color: var(--text-muted);
-    margin-right: 6px;
+    margin-right: 4px;
 }
 
 .toolbar input[type="number"] {
     width: 72px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 8px;
     font-size: 16px;
     background: #fff;
     color: var(--text);
     outline: none;
-    min-height: var(--touch-min);
+    min-height: 44px;
 }
 
 .herramientas {
@@ -542,18 +833,17 @@ td .btn {
 }
 
 .herramientas button {
-    padding: 12px 16px;
-    min-height: var(--touch-min);
-    font-size: 13px;
+    padding: 10px 14px;
+    min-height: 44px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
     text-transform: uppercase;
-    border: 2px solid var(--border);
+    border: 1.5px solid var(--border);
     background: #fff;
     color: var(--text);
     cursor: pointer;
-    border-radius: var(--radius);
-    transition: all 0.12s;
+    border-radius: 8px;
 }
 
 .herramientas button.activa {
@@ -568,38 +858,33 @@ td .btn {
     width: max-content;
     max-width: 100%;
     overflow: auto;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     -webkit-overflow-scrolling: touch;
 }
 
 .celda-editor {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     border: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     cursor: crosshair;
     user-select: none;
     background: #fff;
     color: var(--text);
-    border-radius: 3px;
-}
-
-.tip {
-    font-size: 14px;
-    color: var(--text-muted);
+    border-radius: 4px;
 }
 
 /* ---------- HISTORIAL ---------- */
 .page-actions {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 .page-actions .spacer {
@@ -608,25 +893,24 @@ td .btn {
 
 .vacio {
     text-align: center;
-    padding: 60px 20px;
+    padding: 48px 16px;
     color: var(--text-muted);
-    font-size: 16px;
+    font-size: 15px;
 }
 
 .badge-admin {
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 0.5px;
     text-transform: uppercase;
     color: #166534;
     background: #dcfce7;
     border: 1px solid #86efac;
-    padding: 8px 12px;
-    border-radius: 4px;
+    padding: 6px 10px;
+    border-radius: 6px;
     font-weight: 600;
 }
 
-/* ---------- BLOQUEO (password) ---------- */
-/* Oculto por defecto para evitar flash al navegar entre páginas */
+/* ---------- BLOQUEO ---------- */
 #bloqueoPantalla {
     position: fixed;
     inset: 0;
@@ -635,6 +919,7 @@ td .btn {
     display: none;
     align-items: center;
     justify-content: center;
+    padding: 20px;
 }
 
 #bloqueoPantalla.visible {
@@ -647,12 +932,12 @@ td .btn {
 
 #bloqueoPantalla .caja {
     max-width: 400px;
-    width: 92%;
+    width: 100%;
     border: 1px solid var(--border);
-    padding: 32px 28px;
+    padding: 28px 22px;
     text-align: center;
     box-shadow: var(--shadow);
-    border-radius: var(--radius);
+    border-radius: 14px;
 }
 
 #bloqueoPantalla h2 {
@@ -662,20 +947,20 @@ td .btn {
 }
 
 #bloqueoPantalla p {
-    font-size: 15px;
+    font-size: 14px;
     color: #555;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     line-height: 1.5;
 }
 
 #bloqueoPantalla input[type="password"] {
     width: 100%;
-    padding: 14px 14px;
+    padding: 14px;
     border: 2px solid #111;
     font-size: 16px;
     margin-bottom: 10px;
     outline: none;
-    border-radius: var(--radius);
+    border-radius: 10px;
     min-height: var(--touch-min);
 }
 
@@ -686,75 +971,105 @@ td .btn {
     margin-bottom: 10px;
 }
 
-/* Contenido protegido: oculto hasta confirmar desbloqueo */
 .contenido-protegido.oculto {
     display: none !important;
 }
 
-/* ---------- RESPONSIVE ---------- */
-@media (max-width: 768px) {
-    nav {
-        padding: 10px 12px;
-        gap: 10px;
+/* =========================================
+   TABLET / DESKTOP
+   ========================================= */
+@media (min-width: 768px) {
+    .nav-bottom {
+        display: none;
     }
 
-    nav .links {
-        width: 100%;
-        order: 3;
+    body {
+        padding-bottom: 0;
     }
 
-    nav a {
-        flex: 1;
-        justify-content: center;
-        padding: 12px 8px;
-        font-size: 13px;
+    .nav-desktop {
+        display: block;
     }
+
+    /* Ocultar links del nav antiguo en desktop si hay nav-desktop... no aplica a editor */
 
     .container {
-        padding: 20px 14px 40px;
+        padding: 24px 24px 48px;
     }
 
-    .page-header h1 {
-        font-size: 24px;
+    .search-bar {
+        flex-wrap: nowrap;
+        margin-bottom: 20px;
+    }
+
+    .search-actions {
+        width: auto;
+        flex-wrap: nowrap;
+    }
+
+    .search-actions .btn {
+        flex: none;
+    }
+
+    .layout {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 36px;
+        align-items: start;
+    }
+
+    .solo-movil { display: none; }
+    .solo-desktop { display: block; }
+
+    .modal {
+        width: min(440px, 100%);
+        left: auto;
+        border-left: 1px solid var(--border);
+        box-shadow: -8px 0 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .modal-content {
+        padding: 28px 24px 40px;
+        max-width: none;
+        padding-bottom: 40px;
+    }
+
+    .modal-header-mobile .btn-cerrar-modal {
+        display: none;
     }
 
     .celda,
     .celda-editor {
-        width: 40px;
-        height: 40px;
-        font-size: 10px;
+        width: 44px;
+        height: 44px;
+        font-size: 11px;
+    }
+}
+
+@media (min-width: 1000px) {
+    .app-header {
+        padding: 0 28px;
     }
 
-    .modal {
-        width: 100%;
-        border-left: none;
-    }
-
-    .modal-content {
-        padding: 24px 18px 36px;
+    .container {
+        padding: 28px 32px 56px;
     }
 }
 
 @media (max-width: 480px) {
-    .search-bar {
-        flex-direction: column;
+    .form-row {
+        grid-template-columns: 1fr;
     }
 
-    .search-actions {
-        width: 100%;
-    }
-
-    .search-actions .btn {
-        flex: 1;
-    }
-
-    .btn {
-        padding: 14px 16px;
-        font-size: 13px;
+    .celda,
+    .celda-editor {
+        width: 38px;
+        height: 38px;
+        font-size: 9px;
     }
 }
 
-/* Pantallas táctiles grandes / kiosk */
+/* Pantallas táctiles grandes */
 @media (min-width: 1200px) and (pointer: coarse) {
     .celda,
     .celda-editor {
@@ -766,12 +1081,6 @@ td .btn {
     .btn {
         min-height: 52px;
         padding: 16px 24px;
-        font-size: 15px;
-    }
-
-    nav a {
-        min-height: 52px;
-        padding: 14px 20px;
         font-size: 15px;
     }
 }

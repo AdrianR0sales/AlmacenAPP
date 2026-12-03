@@ -2,24 +2,29 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
     <title>Historial — Almacén</title>
     <link rel="stylesheet" href="css/almacen.css">
 </head>
 <body>
-    <nav>
-        <div class="logo">Almacén</div>
+    <header class="app-header">
+        <div class="app-header__left">
+            <span class="logo">Almacén</span>
+            <span id="badgeAdmin" class="badge-admin" style="display:none;">Modo admin</span>
+        </div>
+        <div class="app-header__right">
+            <button class="btn-nav" id="btnSalirAdmin" style="display:none;" type="button">Salir admin</button>
+        </div>
+    </header>
+
+    <nav class="nav-desktop" aria-label="Secciones">
         <div class="links">
             <a href="/inicio.html">Inventario</a>
             <a href="/editor.html">Editor</a>
             <a href="/historial.html" class="activo">Historial</a>
         </div>
-        <div class="spacer"></div>
-        <span id="badgeAdmin" class="badge-admin" style="display:none; margin-right:8px;">Modo admin</span>
-        <button class="btn-nav" id="btnSalirAdmin" style="display:none;">Salir modo admin</button>
     </nav>
 
-    <!-- Oculto por defecto: solo se muestra si hace falta la contraseña -->
     <div id="bloqueoPantalla">
         <div class="caja">
             <h2>Área protegida</h2>
@@ -38,8 +43,7 @@
 
         <div class="page-actions">
             <button class="btn btn-primary" id="btnReportePdf" type="button">Descargar reporte PDF</button>
-            <span class="tip" style="margin:0;">Materiales ordenados de menor a mayor existencia</span>
-            <div class="spacer"></div>
+            <span class="tip" style="margin:0;">De menor a mayor existencia</span>
         </div>
 
         <div class="table-wrap">
@@ -61,6 +65,21 @@
             </table>
         </div>
     </div>
+
+    <nav class="nav-bottom" aria-label="Navegación principal">
+        <a href="/inicio.html" class="nav-bottom__item">
+            <span class="nav-bottom__icon" aria-hidden="true">▣</span>
+            <span class="nav-bottom__label">Inventario</span>
+        </a>
+        <a href="/editor.html" class="nav-bottom__item">
+            <span class="nav-bottom__icon" aria-hidden="true">✎</span>
+            <span class="nav-bottom__label">Editor</span>
+        </a>
+        <a href="/historial.html" class="nav-bottom__item activo">
+            <span class="nav-bottom__icon" aria-hidden="true">☰</span>
+            <span class="nav-bottom__label">Historial</span>
+        </a>
+    </nav>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
