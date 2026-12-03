@@ -234,16 +234,23 @@ function generarCodigos() {
     const RE_CODIGO = /^([A-Z])(\d+)$/;
     const estantes = celdas.filter(c => c.Tipo === 'Estante');
 
-    const estaBloqueada = c => c.CodigoCelda && celdasOcupadas.has(c.CodigoCelda);
-    const bloqueadas = estantes.filter(estaBloqueada);
-    const libres = estantes.filter(c => !estaBloqueada(c));
+    // Una celda "conserva" su código si ya tiene uno con formato válido
+    // (letra+número) de una vez anterior — tenga o no material. Solo las
+    // celdas NUEVAS (recién pintadas con la herramienta "Estante", que
+    // todavía traen CodigoCelda === 'Estante') necesitan un código nuevo.
+    // Esto evita que borrar o agregar un estante le cambie el número a
+    // los demás estantes de la fila, que antes se recalculaban TODOS en
+    // cada guardado.
+    const tieneCodigoValido = c => c.CodigoCelda && RE_CODIGO.test(c.CodigoCelda);
+    const conservar = estantes.filter(tieneCodigoValido);
+    const nuevas = estantes.filter(c => !tieneCodigoValido(c));
 
-    // Letra por fila: las filas con alguna celda OCUPADA heredan su letra para
-    // siempre. Las filas sin nada ocupado reciben la siguiente letra libre,
-    // en orden visual (de arriba hacia abajo).
+    // Letra por fila: toda fila que ya tenga alguna celda con código válido
+    // conserva esa letra para siempre. Las filas totalmente nuevas reciben
+    // la siguiente letra libre, en orden visual (de arriba hacia abajo).
     const letraPorFila = {};
     const letrasUsadas = new Set();
-    bloqueadas.forEach(c => {
+    conservar.forEach(c => {
         const m = c.CodigoCelda.match(RE_CODIGO);
         if (m && !(c.PosY in letraPorFila)) {
             letraPorFila[c.PosY] = m[1];
@@ -263,22 +270,23 @@ function generarCodigos() {
             letrasUsadas.add(letra);
         });
 
-    // Números ya ocupados por fila (por las celdas con material)
+    // Números ya ocupados por fila (por las celdas que conservan su código)
     const numerosPorFila = {};
-    bloqueadas.forEach(c => {
+    conservar.forEach(c => {
         const m = c.CodigoCelda.match(RE_CODIGO);
         if (m) (numerosPorFila[c.PosY] ??= new Set()).add(Number(m[2]));
     });
 
-    // A las celdas VACÍAS se les asigna, en orden visual (izquierda a
+    // A las celdas NUEVAS se les asigna, en orden visual (izquierda a
     // derecha dentro de su fila), el siguiente número que no esté tomado
-    // por una celda ocupada de esa misma fila.
+    // ya en esa fila (reutiliza huecos dejados por celdas borradas, en vez
+    // de correr la numeración de las demás).
     const nuevoCodigo = new Map();
-    const libresPorFila = {};
-    libres.forEach(c => (libresPorFila[c.PosY] ??= []).push(c));
+    const nuevasPorFila = {};
+    nuevas.forEach(c => (nuevasPorFila[c.PosY] ??= []).push(c));
 
-    Object.keys(libresPorFila).forEach(y => {
-        libresPorFila[y]
+    Object.keys(nuevasPorFila).forEach(y => {
+        nuevasPorFila[y]
             .sort((a, b) => a.PosX - b.PosX)
             .forEach(c => {
                 const usados = (numerosPorFila[y] ??= new Set());
@@ -293,8 +301,8 @@ function generarCodigos() {
         if (celda.Tipo !== 'Estante') {
             return { ...celda, CodigoCelda: celda.Tipo };
         }
-        if (estaBloqueada(celda)) {
-            return celda; // tiene material: el código no se toca
+        if (tieneCodigoValido(celda)) {
+            return celda; // ya tiene código asignado: no se toca
         }
         return { ...celda, CodigoCelda: nuevoCodigo.get(celda) };
     });
