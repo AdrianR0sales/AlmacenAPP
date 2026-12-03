@@ -310,6 +310,14 @@ function seleccionarRack(codigo) {
         document.getElementById('altaCelda').value = codigo;
         celdaResaltada = codigo;
         renderizarCroquis();
+        // Abrir formulario solo cuando ya hay estante elegido
+        const modal = document.getElementById('modalAlta');
+        const yaAbierto = modal.classList.contains('activo');
+        if (!yaAbierto) {
+            document.getElementById('altaFecha').value = new Date().toISOString().split('T')[0];
+            modal.classList.add('activo');
+            ocultarBarraSeleccionAlta();
+        }
         return;
     }
     // Toggle: mismo rack otra vez = quitar filtro
@@ -322,7 +330,6 @@ function seleccionarRack(codigo) {
     actualizarBarraFiltroRack();
     renderizarCroquis();
     renderizarLista();
-    // Llevar la vista a la lista en móvil
     const panel = document.querySelector('.panel-lista');
     if (panel && window.matchMedia('(max-width: 767px)').matches) {
         panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -476,30 +483,48 @@ function resaltar(codigo) {
     }
 }
 
-// ---------- Modal Alta ----------
-function abrirModalAlta() {
+// ---------- Alta de material (primero eliges rack, luego el formulario) ----------
+function mostrarBarraSeleccionAlta() {
+    const bar = document.getElementById('barraSeleccionAlta');
+    if (bar) bar.hidden = false;
+    const tip = document.getElementById('tipPlano');
+    if (tip) tip.textContent = 'Toca el estante donde vas a guardar el material';
+    // En móvil, bajar al plano
+    const plano = document.querySelector('.panel-plano');
+    if (plano) {
+        setTimeout(() => plano.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    }
+}
+
+function ocultarBarraSeleccionAlta() {
+    const bar = document.getElementById('barraSeleccionAlta');
+    if (bar) bar.hidden = true;
+    const tip = document.getElementById('tipPlano');
+    if (tip) tip.textContent = 'Toca un estante para ver qué hay dentro';
+}
+
+function iniciarAlta() {
+    // No abrir el modal todavía: el operador debe ver el plano
     mostrarAlta = true;
-    const hint = document.getElementById('hintAlta');
-    if (hint) hint.hidden = false;
-    document.getElementById('modalAlta').classList.add('activo');
-    document.getElementById('altaFecha').value = new Date().toISOString().split('T')[0];
+    document.getElementById('modalAlta').classList.remove('activo');
+    document.getElementById('formAlta').reset();
     document.getElementById('altaCelda').value = '';
-    // Al agregar, no usamos el filtro de rack como selección
     celdaResaltada = null;
+    mostrarBarraSeleccionAlta();
     renderizarCroquis();
 }
 
 function cerrarModalAlta() {
     mostrarAlta = false;
-    const hint = document.getElementById('hintAlta');
-    if (hint) hint.hidden = true;
+    ocultarBarraSeleccionAlta();
     document.getElementById('modalAlta').classList.remove('activo');
     document.getElementById('formAlta').reset();
     celdaResaltada = filtroCelda;
     renderizarCroquis();
 }
 
-document.getElementById('btnAgregar')?.addEventListener('click', abrirModalAlta);
+document.getElementById('btnAgregar')?.addEventListener('click', iniciarAlta);
+document.getElementById('btnCancelarSeleccionAlta')?.addEventListener('click', cerrarModalAlta);
 document.getElementById('cancelarAlta')?.addEventListener('click', cerrarModalAlta);
 document.getElementById('cancelarAltaX')?.addEventListener('click', cerrarModalAlta);
 

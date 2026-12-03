@@ -371,6 +371,56 @@ body {
     flex: 1;
 }
 
+/* ---------- BARRA: elegir estante al agregar ---------- */
+.barra-seleccion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background: #fff7ed;
+    border: 2px solid #f97316;
+    border-radius: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: calc(var(--header-h) + 4px);
+    z-index: 50;
+}
+
+.barra-seleccion[hidden] {
+    display: none !important;
+}
+
+.barra-seleccion__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.barra-seleccion__texto strong {
+    font-size: 14px;
+    color: #9a3412;
+}
+
+.barra-seleccion__texto span {
+    font-size: 13px;
+    color: #c2410c;
+}
+
+.barra-seleccion .btn-ghost {
+    border-color: #fdba74;
+    color: #9a3412;
+    background: #fff;
+}
+
+.barra-seleccion .btn-ghost:hover {
+    background: #9a3412;
+    color: #fff;
+    border-color: #9a3412;
+}
+
 /* ---------- FILTRO RACK ---------- */
 .filtro-rack {
     display: flex;
@@ -682,30 +732,57 @@ td .btn {
 .solo-desktop { display: none; }
 
 /* ---------- MODAL ---------- */
+/* Móvil: hoja inferior para que el plano siga visible arriba */
 .modal {
     position: fixed;
-    top: 0;
+    left: 0;
     right: 0;
     bottom: 0;
+    top: auto;
     width: 100%;
     max-width: 100%;
+    max-height: min(72vh, 640px);
     background: #ffffff;
     display: none;
     z-index: 200;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
+    padding-bottom: var(--safe-bottom);
 }
 
 .modal.activo {
     display: block;
 }
 
+/* Fondo semitransparente detrás de la hoja (móvil) */
+.modal.activo::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.25);
+    z-index: -1;
+    pointer-events: none;
+}
+
 .modal-content {
-    padding: 16px 16px 32px;
+    padding: 12px 16px 24px;
     width: 100%;
     max-width: 480px;
     margin: 0 auto;
-    padding-bottom: calc(32px + var(--bottom-nav-h) + var(--safe-bottom));
+    padding-bottom: calc(20px + var(--bottom-nav-h) + var(--safe-bottom));
+}
+
+/* Asa visual de hoja inferior */
+.modal-content::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    background: #ddd;
+    border-radius: 4px;
+    margin: 4px auto 12px;
 }
 
 .modal-header-mobile {
@@ -1022,10 +1099,20 @@ td .btn {
     .solo-desktop { display: block; }
 
     .modal {
-        width: min(440px, 100%);
+        top: 0;
+        right: 0;
+        bottom: 0;
         left: auto;
+        width: min(440px, 100%);
+        max-height: none;
+        border-radius: 0;
         border-left: 1px solid var(--border);
         box-shadow: -8px 0 30px rgba(0, 0, 0, 0.08);
+        padding-bottom: 0;
+    }
+
+    .modal.activo::before {
+        display: none;
     }
 
     .modal-content {
@@ -1034,8 +1121,16 @@ td .btn {
         padding-bottom: 40px;
     }
 
+    .modal-content::before {
+        display: none;
+    }
+
     .modal-header-mobile .btn-cerrar-modal {
         display: none;
+    }
+
+    .barra-seleccion {
+        top: calc(var(--header-h) + 48px);
     }
 
     .celda,

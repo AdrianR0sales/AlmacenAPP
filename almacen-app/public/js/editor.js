@@ -170,11 +170,48 @@ document.getElementById('filas').addEventListener('change', (e) => {
     renderizar();
 });
 
+// Mapa rápido PosX,PosY → índice en celdas (evita find en cada pintada)
+let mapaCeldas = new Map();
+
+function claveXY(x, y) {
+    return x + ',' + y;
+}
+
+function reconstruirMapa() {
+    mapaCeldas = new Map();
+    celdas.forEach((c, i) => mapaCeldas.set(claveXY(c.PosX, c.PosY), i));
+}
+
+function pintarCeldaDOM(x, y) {
+    const div = document.querySelector(`#gridEditor .celda-editor[data-x="${x}"][data-y="${y}"]`);
+    if (!div) return;
+    const idx = mapaCeldas.get(claveXY(x, y));
+    const celda = idx !== undefined ? celdas[idx] : null;
+    div.style.background = celda ? fondoParaCelda(celda.Tipo) : 'white';
+    if (celda) {
+        if (celda.Tipo === 'Estante') {
+            div.textContent = (celda.CodigoCelda && celda.CodigoCelda !== 'Estante')
+                ? celda.CodigoCelda
+                : '';
+        } else if (celda.Tipo === 'Pared' || celda.Tipo === 'Pasillo' || celda.Tipo === 'Puerta' || celda.Tipo === 'Zona') {
+            div.textContent = '';
+        } else {
+            div.textContent = celda.Tipo.charAt(0);
+        }
+    } else {
+        div.textContent = '';
+    }
+}
+
 function aplicarHerramienta(x, y) {
-    const idx = celdas.findIndex(c => c.PosX === x && c.PosY === y);
+    const key = claveXY(x, y);
+    const idx = mapaCeldas.has(key) ? mapaCeldas.get(key) : -1;
 
     if (herramienta === 'Borrar') {
-        if (idx >= 0) celdas.splice(idx, 1);
+        if (idx >= 0) {
+            celdas.splice(idx, 1);
+            reconstruirMapa();
+        }
     } else {
         const nuevaCelda = {
             PosX: x,
@@ -186,9 +223,11 @@ function aplicarHerramienta(x, y) {
             celdas[idx] = nuevaCelda;
         } else {
             celdas.push(nuevaCelda);
+            mapaCeldas.set(key, celdas.length - 1);
         }
     }
-    renderizar();
+    // Solo repinta esa celda (antes se redibujaba TODO el plano → se trababa)
+    pintarCeldaDOM(x, y);
 }
 
 function generarCodigos() {
@@ -263,60 +302,78 @@ function generarCodigos() {
     return celdas;
 }
 
-document.getElementById('btnGuardar').addEventListener('click', async () => {
-    // Refrescamos qué celdas tienen material justo antes de generar los
-    // códigos, por si se agregó inventario en otra pestaña mientras
-    // editabas el croquis.
+async function guardarCeldasEnServidor(lista) {
+    const res = await fetch('/api/celdas', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ celdas: lista })
+    });
+
+    let data = null;
+    const texto = await res.text();
     try {
-        const resInv = await fetch('/api/inventario');
-        const inv = await resInv.json();
-        celdasOcupadas = new Set((inv || []).map(i => i.Celda));
-    } catch (err) {
-        console.warn('No se pudo refrescar inventario antes de guardar:', err);
+        data = texto ? JSON.parse(texto) : null;
+    } catch (_) {
+        data = null;
     }
 
-    const finales = generarCodigos();
+    if (!res.ok) {
+        const msg = (data && data.error)
+            || (res.status === 401 ? 'Sesión expirada. Vuelve a iniciar sesión.' : null)
+            || (res.status === 403 ? 'Área bloqueada. Vuelve a desbloquear con la contraseña.' : null)
+            || `Error del servidor (${res.status})`;
+        throw new Error(msg);
+    }
+    return data;
+}
+
+document.getElementById('btnGuardar').addEventListener('click', async () => {
+    const btn = document.getElementById('btnGuardar');
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Guardando…';
+    }
 
     try {
-        const res = await fetch('/api/celdas', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ celdas: finales })
-        });
-
-        const data = await res.json();
-
-        if (res.ok) {
-            alert('Distribución guardada correctamente.');
-            celdas = finales;
-            renderizar();
-        } else {
-            alert(data.error || 'Error al guardar');
+        try {
+            const resInv = await fetch('/api/inventario', { credentials: 'same-origin' });
+            if (resInv.ok) {
+                const inv = await resInv.json();
+                celdasOcupadas = new Set((inv || []).map(i => i.Celda));
+            }
+        } catch (err) {
+            console.warn('No se pudo refrescar inventario antes de guardar:', err);
         }
+
+        const finales = generarCodigos();
+        await guardarCeldasEnServidor(finales);
+
+        alert('Distribución guardada correctamente.');
+        celdas = finales;
+        reconstruirMapa();
+        renderizar();
     } catch (err) {
         console.error(err);
-        alert('Error de conexión con el servidor');
+        alert(err.message || 'Error de conexión con el servidor');
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Guardar';
+        }
     }
 });
 
 document.getElementById('btnReiniciar').addEventListener('click', async () => {
     if (!confirm('¿Borrar todas las celdas? No se puede si hay material en algún estante.')) return;
     try {
-        const res = await fetch('/api/celdas', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ celdas: [] })
-        });
-        const data = await res.json();
-        if (res.ok) {
-            celdas = [];
-            renderizar();
-            alert('Plano reiniciado.');
-        } else {
-            alert(data.error || 'No se pudo reiniciar');
-        }
+        await guardarCeldasEnServidor([]);
+        celdas = [];
+        reconstruirMapa();
+        renderizar();
+        alert('Plano reiniciado.');
     } catch (e) {
-        alert('Error de conexión');
+        alert(e.message || 'Error de conexión');
     }
 });
 
@@ -345,15 +402,24 @@ function renderizar() {
         return;
     }
 
-    grid.style.gridTemplateColumns = `repeat(${columnas}, 40px)`;
-    grid.style.gridTemplateRows = `repeat(${filas}, 40px)`;
+    reconstruirMapa();
+
+    const cellPx = window.innerWidth < 480 ? 38 : 42;
+    grid.style.gridTemplateColumns = `repeat(${columnas}, ${cellPx}px)`;
+    grid.style.gridTemplateRows = `repeat(${filas}, ${cellPx}px)`;
     grid.innerHTML = '';
+
+    // Un solo listener en el grid (delegation) — mucho más ligero
+    const frag = document.createDocumentFragment();
 
     for (let y = 1; y <= filas; y++) {
         for (let x = 1; x <= columnas; x++) {
-            const celda = celdas.find(c => c.PosX === x && c.PosY === y);
+            const idx = mapaCeldas.get(claveXY(x, y));
+            const celda = idx !== undefined ? celdas[idx] : null;
             const div = document.createElement('div');
             div.className = 'celda-editor';
+            div.dataset.x = String(x);
+            div.dataset.y = String(y);
             div.style.gridColumn = x;
             div.style.gridRow = y;
             div.style.background = celda ? fondoParaCelda(celda.Tipo) : 'white';
@@ -363,35 +429,68 @@ function renderizar() {
                     div.textContent = (celda.CodigoCelda && celda.CodigoCelda !== 'Estante')
                         ? celda.CodigoCelda
                         : '';
-                } else if (celda.Tipo === 'Pared' || celda.Tipo === 'Pasillo' || celda.Tipo === 'Puerta') {
-                    div.textContent = ''; // el ícono ya representa el tipo
+                } else if (celda.Tipo === 'Pared' || celda.Tipo === 'Pasillo' || celda.Tipo === 'Puerta' || celda.Tipo === 'Zona') {
+                    div.textContent = '';
                 } else {
                     div.textContent = celda.Tipo.charAt(0);
                 }
             }
 
-            // Eventos de dibujo
-            div.addEventListener('mousedown', (e) => {
-                e.preventDefault();
-                dibujando = true;
-                aplicarHerramienta(x, y);
-            });
-
-            div.addEventListener('mouseenter', () => {
-                if (dibujando) {
-                    aplicarHerramienta(x, y);
-                }
-            });
-
-            div.addEventListener('mouseup', () => {
-                dibujando = false;
-            });
-
-            grid.appendChild(div);
+            frag.appendChild(div);
         }
+    }
+
+    grid.appendChild(frag);
+
+    if (!grid.dataset.listenersBound) {
+        grid.dataset.listenersBound = '1';
+
+        grid.addEventListener('mousedown', (e) => {
+            const cel = e.target.closest('.celda-editor');
+            if (!cel || !grid.contains(cel)) return;
+            e.preventDefault();
+            dibujando = true;
+            aplicarHerramienta(Number(cel.dataset.x), Number(cel.dataset.y));
+        });
+
+        grid.addEventListener('mouseover', (e) => {
+            if (!dibujando) return;
+            const cel = e.target.closest('.celda-editor');
+            if (!cel || !grid.contains(cel)) return;
+            aplicarHerramienta(Number(cel.dataset.x), Number(cel.dataset.y));
+        });
+
+        // Táctil (tablets / pantallas de almacén)
+        grid.addEventListener('touchstart', (e) => {
+            const t = e.touches[0];
+            if (!t) return;
+            const el = document.elementFromPoint(t.clientX, t.clientY);
+            const cel = el && el.closest ? el.closest('.celda-editor') : null;
+            if (!cel || !grid.contains(cel)) return;
+            e.preventDefault();
+            dibujando = true;
+            aplicarHerramienta(Number(cel.dataset.x), Number(cel.dataset.y));
+        }, { passive: false });
+
+        grid.addEventListener('touchmove', (e) => {
+            if (!dibujando) return;
+            const t = e.touches[0];
+            if (!t) return;
+            const el = document.elementFromPoint(t.clientX, t.clientY);
+            const cel = el && el.closest ? el.closest('.celda-editor') : null;
+            if (!cel || !grid.contains(cel)) return;
+            e.preventDefault();
+            aplicarHerramienta(Number(cel.dataset.x), Number(cel.dataset.y));
+        }, { passive: false });
     }
 }
 
 document.addEventListener('mouseup', () => {
+    dibujando = false;
+});
+document.addEventListener('touchend', () => {
+    dibujando = false;
+});
+document.addEventListener('touchcancel', () => {
     dibujando = false;
 });

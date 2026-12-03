@@ -36,6 +36,15 @@
             </div>
         </div>
 
+        <!-- Barra: elige estante para agregar (el plano sigue visible) -->
+        <div id="barraSeleccionAlta" class="barra-seleccion" hidden>
+            <div class="barra-seleccion__texto">
+                <strong>Paso 1 · Elige un estante</strong>
+                <span>Toca un rack en el plano de abajo</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnCancelarSeleccionAlta">Cancelar</button>
+        </div>
+
         <!-- Chip de filtro por rack -->
         <div id="filtroRackBar" class="filtro-rack" hidden>
             <div class="filtro-rack__info">
@@ -49,7 +58,7 @@
         <div class="layout">
             <section class="panel-plano" aria-label="Plano del almacén">
                 <div class="section-title">Distribución</div>
-                <p class="tip tip-rack">Toca un estante para ver qué hay dentro</p>
+                <p class="tip tip-rack" id="tipPlano">Toca un estante para ver qué hay dentro</p>
 
                 <div class="leyenda-racks">
                     <div class="leyenda-item">
@@ -70,9 +79,6 @@
                     </div>
                 </div>
 
-                <div id="hintAlta" class="tip tip-alta" hidden>
-                    Selecciona un estante en el plano
-                </div>
                 <div class="grid-scroll">
                     <div id="gridCroquis" class="grid"></div>
                 </div>
@@ -129,7 +135,8 @@
                 <button type="button" class="btn-cerrar-modal" id="cancelarAltaX" aria-label="Cerrar">×</button>
             </div>
             <p class="instruccion">
-                Toca un <strong>estante</strong> del plano para asignar la ubicación.
+                Ubicación elegida. Completa los datos y guarda.
+                En el plano puedes tocar <strong>otro estante</strong> para cambiar la celda.
             </p>
 
             <form id="formAlta">

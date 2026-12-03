@@ -153,53 +153,76 @@ app.get('/api/celdas', requireLogin, async (req, res) => {
     }
 });
 
-app.put('/api/celdas', requireLogin, async (req, res) => {
+async function guardarCeldasHandler(req, res) {
     if (!req.session.areaSensibleDesbloqueada) {
         return res.status(403).json({ error: 'Área bloqueada. Ingresa la contraseña de la cuenta para continuar.', requierePassword: true });
     }
 
     const idUsuario = req.session.usuarioId;
-    const lista = Array.isArray(req.body.celdas) ? req.body.celdas : [];
+    const lista = Array.isArray(req.body?.celdas) ? req.body.celdas : [];
 
     try {
-        const actuales = await query(
-            'SELECT "CodigoCelda" FROM "Celdas" WHERE "IdUsuario" = $1 AND "Tipo" = $2',
-            [idUsuario, 'Estante']
+        // Una sola consulta: estantes actuales vs material (más rápido y fiable)
+        const ocupadas = await query(
+            `SELECT DISTINCT c."CodigoCelda"
+             FROM "Celdas" c
+             INNER JOIN "Inventario" i
+               ON i."IdUsuario" = c."IdUsuario" AND i."Celda" = c."CodigoCelda"
+             WHERE c."IdUsuario" = $1 AND c."Tipo" = 'Estante'`,
+            [idUsuario]
+        );
+        const codigosConMaterial = new Set(ocupadas.rows.map(r => r.CodigoCelda));
+        const codigosNuevos = new Set(
+            lista.filter(c => c && c.Tipo === 'Estante' && c.CodigoCelda).map(c => c.CodigoCelda)
         );
 
-        const codigosNuevos = lista.filter(c => c.Tipo === 'Estante').map(c => c.CodigoCelda);
-        const codigosActuales = actuales.rows.map(c => c.CodigoCelda);
-        const eliminados = codigosActuales.filter(c => !codigosNuevos.includes(c));
-
-        if (eliminados.length > 0) {
-            for (const codigo of eliminados) {
-                const check = await query(
-                    'SELECT "Celda" FROM "Inventario" WHERE "IdUsuario" = $1 AND "Celda" = $2 LIMIT 1',
-                    [idUsuario, codigo]
-                );
-                if (check.rows.length > 0) {
-                    return res.status(400).json({ error: 'No puedes borrar celdas que tienen material.' });
-                }
+        for (const codigo of codigosConMaterial) {
+            if (!codigosNuevos.has(codigo)) {
+                return res.status(400).json({
+                    error: `No puedes borrar o renombrar la celda "${codigo}" porque tiene material.`
+                });
             }
         }
 
         await withTransaction(async (client) => {
             await client.query('DELETE FROM "Celdas" WHERE "IdUsuario" = $1', [idUsuario]);
-            for (const celda of lista) {
+
+            if (lista.length === 0) return;
+
+            // Inserción por lotes (evita cientos de round-trips que en Render fallan/timeout)
+            const BATCH = 80;
+            for (let i = 0; i < lista.length; i += BATCH) {
+                const chunk = lista.slice(i, i + BATCH);
+                const values = [];
+                const params = [];
+                let p = 1;
+                for (const celda of chunk) {
+                    values.push(`($${p++}, $${p++}, $${p++}, $${p++}, $${p++})`);
+                    params.push(
+                        idUsuario,
+                        Number(celda.PosX) || 0,
+                        Number(celda.PosY) || 0,
+                        String(celda.Tipo || 'Estante'),
+                        celda.CodigoCelda != null ? String(celda.CodigoCelda) : null
+                    );
+                }
                 await client.query(
                     `INSERT INTO "Celdas" ("IdUsuario", "PosX", "PosY", "Tipo", "CodigoCelda")
-                     VALUES ($1, $2, $3, $4, $5)`,
-                    [idUsuario, celda.PosX, celda.PosY, celda.Tipo, celda.CodigoCelda]
+                     VALUES ${values.join(',')}`,
+                    params
                 );
             }
         });
 
-        res.json({ success: true });
+        res.json({ success: true, total: lista.length });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Error al guardar distribución' });
+        console.error('Error al guardar celdas:', error);
+        res.status(500).json({ error: 'Error al guardar distribución', detalle: error.message });
     }
-});
+}
+
+app.put('/api/celdas', requireLogin, guardarCeldasHandler);
+app.post('/api/celdas', requireLogin, guardarCeldasHandler);
 
 // ==========================================
 // INVENTARIO
