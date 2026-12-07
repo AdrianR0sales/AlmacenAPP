@@ -1,9 +1,14 @@
-﻿{
+{
   "name": "almacen-app",
   "version": "1.0.0",
+  "description": "Sistema de almacén con inventario, editor de distribución e historial",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
@@ -12,8 +17,5 @@
     "express": "^4.21.0",
     "express-session": "^1.18.0",
     "pg": "^8.13.0"
-  },
-  "engines": {
-    "node": ">=18"
   }
 }
