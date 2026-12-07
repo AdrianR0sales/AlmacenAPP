@@ -1,0 +1,229 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+    <title>Inventario — Almacén</title>
+    <link rel="stylesheet" href="css/almacen.css">
+</head>
+<body class="page-inventario">
+    <!-- Barra superior (estilo app) -->
+    <header class="app-header">
+        <div class="app-header__left">
+            <span class="logo">Almacén</span>
+            <span class="empresa" id="empresaNombre"></span>
+        </div>
+        <div class="app-header__right">
+            <button class="btn-nav" id="logoutBtn" type="button">Salir</button>
+        </div>
+    </header>
+
+    <!-- Nav desktop -->
+    <nav class="nav-desktop" aria-label="Secciones">
+        <div class="links">
+            <a href="/inicio.html" class="activo">Inventario</a>
+            <a href="/editor.html">Editor</a>
+            <a href="/historial.html">Historial</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="search-bar">
+            <input type="search" id="busqueda" enterkeyhint="search" placeholder="Buscar parte, serial, lote, celda…">
+            <div class="search-actions">
+                <button class="btn btn-toggle" id="btnToggleTicket" type="button" title="Activar o desactivar impresión de tickets">Tickets: ON</button>
+                <button class="btn btn-primary" id="btnAgregar" type="button">+ Material</button>
+            </div>
+        </div>
+
+        <!-- Chip de filtro por rack -->
+        <div id="filtroRackBar" class="filtro-rack" hidden>
+            <div class="filtro-rack__info">
+                <span class="filtro-rack__label">Rack</span>
+                <strong id="filtroRackCodigo">—</strong>
+                <span id="filtroRackCount" class="filtro-rack__count"></span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnLimpiarFiltroRack">Quitar filtro</button>
+        </div>
+
+        <div class="layout">
+            <section class="panel-plano" aria-label="Plano del almacén">
+                <div class="section-title">Distribución</div>
+                <p class="tip tip-rack">Toca un estante para ver qué hay dentro</p>
+
+                <div class="leyenda-racks">
+                    <div class="leyenda-item">
+                        <span class="bolita verde"></span>
+                        <span>En existencia</span>
+                    </div>
+                    <div class="leyenda-item">
+                        <span class="bolita azul"></span>
+                        <span>Normal</span>
+                    </div>
+                    <div class="leyenda-item">
+                        <span class="bolita naranja"></span>
+                        <span>Poca existencia</span>
+                    </div>
+                    <div class="leyenda-item">
+                        <span class="bolita gris"></span>
+                        <span>Vacío</span>
+                    </div>
+                </div>
+
+                <div id="hintAlta" class="tip tip-alta" hidden>
+                    Selecciona un estante en el plano
+                </div>
+                <div class="grid-scroll">
+                    <div id="gridCroquis" class="grid"></div>
+                </div>
+            </section>
+
+            <section class="panel-lista" aria-label="Existencias">
+                <div class="section-title" id="tituloExistencias">Existencias</div>
+
+                <!-- Tabla (desktop / tablet ancha) -->
+                <div class="table-wrap solo-desktop">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Parte</th>
+                                <th>Descripción</th>
+                                <th>Cant.</th>
+                                <th>Serial</th>
+                                <th>Lote</th>
+                                <th>Celda</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaInventario"></tbody>
+                    </table>
+                </div>
+
+                <!-- Tarjetas (móvil) -->
+                <div id="listaInventarioCards" class="cards-lista solo-movil"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Nav inferior móvil (estilo Instagram) -->
+    <nav class="nav-bottom" aria-label="Navegación principal">
+        <a href="/inicio.html" class="nav-bottom__item activo">
+            <span class="nav-bottom__icon" aria-hidden="true">▣</span>
+            <span class="nav-bottom__label">Inventario</span>
+        </a>
+        <a href="/editor.html" class="nav-bottom__item">
+            <span class="nav-bottom__icon" aria-hidden="true">✎</span>
+            <span class="nav-bottom__label">Editor</span>
+        </a>
+        <a href="/historial.html" class="nav-bottom__item">
+            <span class="nav-bottom__icon" aria-hidden="true">☰</span>
+            <span class="nav-bottom__label">Historial</span>
+        </a>
+    </nav>
+
+    <!-- MODAL ALTA -->
+    <div id="modalAlta" class="modal">
+        <div class="modal-content">
+            <div class="modal-header-mobile">
+                <h3>Agregar material</h3>
+                <button type="button" class="btn-cerrar-modal" id="cancelarAltaX" aria-label="Cerrar">×</button>
+            </div>
+            <p class="instruccion">
+                Toca un <strong>estante</strong> del plano para asignar la ubicación.
+            </p>
+
+            <form id="formAlta">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>N° Parte</label>
+                        <input type="text" id="altaNumeroParte" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>Celda</label>
+                        <input type="text" id="altaCelda" readonly required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <input type="text" id="altaDescripcion" required autocomplete="off">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Lote</label>
+                        <input type="text" id="altaLote" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>Serial</label>
+                        <input type="text" id="altaSerial" placeholder="Opcional" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Cantidad</label>
+                        <input type="number" id="altaCantidad" min="1" value="1" required inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="altaFecha" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>N° Empleado</label>
+                        <input type="text" id="altaNumeroEmpleado" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre empleado</label>
+                        <input type="text" id="altaNombreEmpleado" required autocomplete="name">
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" id="cancelarAlta">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL RETIRO -->
+    <div id="modalRetiro" class="modal">
+        <div class="modal-content">
+            <div class="modal-header-mobile">
+                <h3>Retirar material</h3>
+                <button type="button" class="btn-cerrar-modal" id="cancelarRetiroX" aria-label="Cerrar">×</button>
+            </div>
+            <p id="retiroInfo" class="instruccion"></p>
+
+            <form id="formRetiro">
+                <div class="form-group">
+                    <label>Cantidad a retirar</label>
+                    <input type="number" id="retiroCantidad" min="1" required inputmode="numeric">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>N° Empleado</label>
+                        <input type="text" id="retiroNumeroEmpleado" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre empleado</label>
+                        <input type="text" id="retiroNombreEmpleado" required autocomplete="name">
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" id="cancelarRetiro">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/inventario.js"></script>
+</body>
+</html>

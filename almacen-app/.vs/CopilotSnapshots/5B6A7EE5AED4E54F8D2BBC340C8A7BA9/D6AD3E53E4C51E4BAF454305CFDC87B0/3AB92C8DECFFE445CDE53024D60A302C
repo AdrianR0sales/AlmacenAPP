@@ -1,0 +1,148 @@
+﻿
+CREATE TABLE IF NOT EXISTS "Usuarios" (
+  "IdUsuario" SERIAL PRIMARY KEY,
+  "Empresa" VARCHAR(255) NOT NULL,
+  "Correo" VARCHAR(255) NOT NULL UNIQUE,
+	"PasswordHash" VARCHAR(255) NOT NULL,
+  "Rol" VARCHAR(40) NOT NULL DEFAULT 'Administrador',
+  "Activo" BOOLEAN NOT NULL DEFAULT TRUE,
+  "FechaCreacion" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE "Usuarios" ADD COLUMN IF NOT EXISTS "Rol" VARCHAR(40) NOT NULL DEFAULT 'Administrador';
+ALTER TABLE "Usuarios" ADD COLUMN IF NOT EXISTS "Activo" BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE "Usuarios" ADD COLUMN IF NOT EXISTS "FechaCreacion" TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
+CREATE TABLE IF NOT EXISTS "Celdas" (
+  "IdCelda" SERIAL PRIMARY KEY,
+  "IdUsuario" INT NOT NULL REFERENCES "Usuarios"("IdUsuario") ON DELETE CASCADE,
+  "PosX" INT NOT NULL,
+  "PosY" INT NOT NULL,
+  "Tipo" VARCHAR(50) NOT NULL,
+  "CodigoCelda" VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS "Inventario" (
+  "IdInventario" SERIAL PRIMARY KEY,
+  "IdUsuario" INT NOT NULL REFERENCES "Usuarios"("IdUsuario") ON DELETE CASCADE,
+  "NumeroParte" VARCHAR(100) NOT NULL,
+  "Descripcion" TEXT,
+  "Cantidad" INT NOT NULL DEFAULT 0,
+  "Serial" VARCHAR(100),
+  "Lote" VARCHAR(100),
+  "Celda" VARCHAR(100),
+  "Fecha" DATE
+);
+
+CREATE TABLE IF NOT EXISTS "Movimientos" (
+  "IdMovimiento" SERIAL PRIMARY KEY,
+  "IdUsuario" INT NOT NULL REFERENCES "Usuarios"("IdUsuario") ON DELETE CASCADE,
+  "IdInventario" INT,
+  "TipoMovimiento" VARCHAR(50),
+  "Cantidad" INT,
+  "Usuario" VARCHAR(255),
+  "NumeroEmpleado" VARCHAR(100),
+  "NombreEmpleado" VARCHAR(255),
+  "NumeroParte" VARCHAR(100),
+  "Descripcion" TEXT,
+  "Celda" VARCHAR(100),
+  "FechaMovimiento" TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS "Proveedores" (
+  "IdProveedor" SERIAL PRIMARY KEY,
+  "IdUsuario" INT NOT NULL REFERENCES "Usuarios"("IdUsuario") ON DELETE CASCADE,
+  "Nombre" VARCHAR(255) NOT NULL,
+  "Contacto" VARCHAR(255),
+  "Correo" VARCHAR(255),
+  "Telefono" VARCHAR(80),
+  "Direccion" TEXT,
+  "Activo" BOOLEAN NOT NULL DEFAULT TRUE,
+  "FechaCreacion" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE ("IdUsuario", "Nombre")
+);
+
+CREATE TABLE IF NOT EXISTS "Clientes" (
+  "IdCliente" SERIAL PRIMARY KEY,
+  "IdUsuario" INT NOT NULL REFERENCES "Usuarios"("IdUsuario") ON DELETE CASCADE,
+  "Nombre" VARCHAR(255) NOT NULL,
+  "Correo" VARCHAR(255),
+  "Telefono" VARCHAR(80),
+  "Direccion" TEXT,
+  "FechaCreacion" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS "Productos" (
+  "IdProducto" SERIAL PRIMARY KEY,
+  "IdUsuario" INT NOT NULL REFERENCES "Usuarios"("IdUsuario") ON DELETE CASCADE,
+  "Codigo" VARCHAR(100) NOT NULL,
+  "Nombre" VARCHAR(255) NOT NULL,
+  "Descripcion" TEXT,
+  "Categoria" VARCHAR(150),
+  "IdProveedor" INT REFERENCES "Proveedores"("IdProveedor") ON DELETE SET NULL,
+  "Precio" NUMERIC(12,2) NOT NULL DEFAULT 0,
+  "Costo" NUMERIC(12,2) NOT NULL DEFAULT 0,
+  "Stock" INT NOT NULL DEFAULT 0 CHECK ("Stock" >= 0),
+  "StockMinimo" INT NOT NULL DEFAULT 0 CHECK ("StockMinimo" >= 0),
+  "StockMaximo" INT CHECK ("StockMaximo" IS NULL OR "StockMaximo" >= "StockMinimo"),
+  "Unidad" VARCHAR(40) NOT NULL DEFAULT 'pieza',
+  "Ubicacion" VARCHAR(100),
+  "CodigoBarras" VARCHAR(150),
+  "Activo" BOOLEAN NOT NULL DEFAULT TRUE,
+  "FechaCreacion" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "FechaActualizacion" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE ("IdUsuario", "Codigo")
+);
+
+CREATE TABLE IF NOT EXISTS "OrdenesCompra" (
+  "IdOrden" SERIAL PRIMARY KEY,
+  "IdUsuario" INT NOT NULL REFERENCES "Usuarios"("IdUsuario") ON DELETE CASCADE,
+  "IdProveedor" INT REFERENCES "Proveedores"("IdProveedor") ON DELETE SET NULL,
+  "Estado" VARCHAR(30) NOT NULL DEFAULT 'Pendiente',
+  "FechaPedido" DATE NOT NULL DEFAULT CURRENT_DATE,
+  "FechaRecepcion" DATE,
+  "Total" NUMERIC(12,2) NOT NULL DEFAULT 0,
+  "Notas" TEXT
+);
+
+CREATE TABLE IF NOT EXISTS "OrdenesCompraDetalle" (
+  "IdDetalle" SERIAL PRIMARY KEY,
+  "IdOrden" INT NOT NULL REFERENCES "OrdenesCompra"("IdOrden") ON DELETE CASCADE,
+  "IdProducto" INT NOT NULL REFERENCES "Productos"("IdProducto") ON DELETE RESTRICT,
+  "Cantidad" INT NOT NULL CHECK ("Cantidad" > 0),
+  "Costo" NUMERIC(12,2) NOT NULL DEFAULT 0
+);
+
+ALTER TABLE "Inventario" ADD COLUMN IF NOT EXISTS "IdProducto" INT REFERENCES "Productos"("IdProducto") ON DELETE SET NULL;
+ALTER TABLE "Movimientos" ADD COLUMN IF NOT EXISTS "IdProducto" INT REFERENCES "Productos"("IdProducto") ON DELETE SET NULL;
+ALTER TABLE "Movimientos" ADD COLUMN IF NOT EXISTS "IdProveedor" INT REFERENCES "Proveedores"("IdProveedor") ON DELETE SET NULL;
+ALTER TABLE "Movimientos" ADD COLUMN IF NOT EXISTS "IdCliente" INT REFERENCES "Clientes"("IdCliente") ON DELETE SET NULL;
+ALTER TABLE "Movimientos" ADD COLUMN IF NOT EXISTS "Motivo" VARCHAR(80);
+ALTER TABLE "Movimientos" ADD COLUMN IF NOT EXISTS "PrecioUnitario" NUMERIC(12,2) DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS "Auditoria" (
+  "IdAuditoria" BIGSERIAL PRIMARY KEY,
+  "IdUsuario" INT REFERENCES "Usuarios"("IdUsuario") ON DELETE SET NULL,
+  "Accion" VARCHAR(80) NOT NULL,
+  "Entidad" VARCHAR(80) NOT NULL,
+  "IdEntidad" VARCHAR(100),
+  "Detalles" JSONB,
+  "Fecha" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS "Partes" (
+  "NumeroParte" VARCHAR(100) PRIMARY KEY,
+  "Descripcion" TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_inventario_usuario ON "Inventario"("IdUsuario");
+CREATE INDEX IF NOT EXISTS idx_movimientos_usuario ON "Movimientos"("IdUsuario");
+CREATE INDEX IF NOT EXISTS idx_celdas_usuario ON "Celdas"("IdUsuario");
+CREATE INDEX IF NOT EXISTS idx_productos_usuario ON "Productos"("IdUsuario");
+CREATE INDEX IF NOT EXISTS idx_productos_stock ON "Productos"("IdUsuario", "Stock", "StockMinimo");
+CREATE INDEX IF NOT EXISTS idx_productos_busqueda ON "Productos" USING GIN (to_tsvector('spanish', COALESCE("Nombre", '') || ' ' || COALESCE("Codigo", '') || ' ' || COALESCE("Categoria", '')));
+CREATE INDEX IF NOT EXISTS idx_proveedores_usuario ON "Proveedores"("IdUsuario");
+CREATE INDEX IF NOT EXISTS idx_clientes_usuario ON "Clientes"("IdUsuario");
+CREATE INDEX IF NOT EXISTS idx_ordenes_usuario ON "OrdenesCompra"("IdUsuario", "Estado");
+CREATE INDEX IF NOT EXISTS idx_auditoria_usuario ON "Auditoria"("IdUsuario", "Fecha");
+

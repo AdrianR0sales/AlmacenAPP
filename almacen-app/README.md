@@ -73,3 +73,13 @@ Abre http://localhost:3000
 - **Historial y Editor** protegidos con contraseña de la cuenta
 - Botón **Salir modo admin** → regresa al inventario
 - **Reporte PDF** de existencias (menor a mayor stock) en Historial
+
+## Módulos ampliados
+
+La versión actual incluye además catálogo de productos con stock mínimo/máximo, proveedores,
+clientes, movimientos transaccionales (entrada, salida, venta y devolución), alertas de stock,
+dashboard ejecutivo, roles, auditoría y exportación CSV compatible con Excel.
+
+Después de actualizar el código, vuelve a ejecutar `schema.sql` en el SQL Editor de Neon para
+crear las tablas nuevas y aplicar las columnas compatibles sobre una instalación existente.
+El dashboard está disponible en `/dashboard.html`.

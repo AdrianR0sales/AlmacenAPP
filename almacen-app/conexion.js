@@ -10,7 +10,9 @@ const pool = new Pool({
         ? false
         : { rejectUnauthorized: false },
     max: 10,
-    idleTimeoutMillis: 30000
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000,
+    statement_timeout: 10000
 });
 
 pool.on('error', (err) => {
